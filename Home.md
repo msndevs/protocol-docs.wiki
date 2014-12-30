@@ -1,0 +1,1 @@
+Despite what Microsoft claims, MSNP is far from dead: Skype uses it, Outlook.com's chat feature uses it, and the Messenger app for Metro uses it.
