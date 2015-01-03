@@ -4,6 +4,7 @@ Outlook.com contains a webclient for MSNP. This uses a long polling sort of gate
 The webclient uses cookies for authentication; these are granted by the Microsoft Account login form, both regular and OAuth. Exactly which ones are needed is unclear.
 
 The cookies aren't sufficient for logging in: a `uic` value is required as well. This can be obtained by the following:
+
 1. POST the empty string to `https://go.trouter.io/v2/a`. Let the response body be `ra`.
 2. Form a JSON object: `{"trouterurl": ra.url, "connectionid": ra.connId}`
 3. POST that object to `https://skypewebexperience.live.com/v1/user/Initialization`, with the Content-Type set correctly and being sure to include the cookies.
