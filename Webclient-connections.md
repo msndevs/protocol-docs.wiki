@@ -3,7 +3,7 @@ Outlook.com contains a webclient for MSNP. This uses a long polling sort of gate
 ## Authentication
 The webclient uses cookies for authentication; these are granted by the Microsoft Account login form, both regular and OAuth. Exactly which ones are needed is unclear.
 
-The cookies aren't sufficient for logging in: a `uic` value is required as well. This can be obtained by the following:
+The cookies are sufficient for logging in. However, some versions of the webclient use a `uic` value as as well. This can be obtained by the following:
 
 1. POST the empty string to `https://go.trouter.io/v2/a`. Let the response body be `ra`.
 2. Form a JSON object: `{"trouterurl": ra.url, "connectionid": ra.connId}`
@@ -28,5 +28,7 @@ X-MSN-SkypeId: <username>
 X-MSNSERVER: <hostname>
 ```
 After this, whenever you want to send something, POST it to `https://<X-MSN-Host>/gateway/gateway.dll?SessionID=<sid>`. In order be able to receive something, POST the empty string to the same URL, but with the additional parameters `Action=poll&Lifespan=60`, and hold the connection open until the OS gets annoyed with you or you receive something. Then do it again.
+
+All requests must include the cookies you got when authenticating
 
 I currently don't know how you tear down the connection.
