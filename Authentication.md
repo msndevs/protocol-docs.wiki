@@ -35,3 +35,15 @@ login     | Microsoft account name
 password  | Password for that account
 
 If all goes well, you are redirected to the same place as the previous section. If not, look for `sErrTxt:` followed by a Javascript string, the string including an error message.
+
+## Webclient, authenticating with HTTPS method and web-compact-ticket
+
+When sending HTTPS requests to the gateway, include the `X-MSN-Auth: Use-Cookie` header and the `MSPAuth`, `MSPProf`, `WLSSC` cookies from above
+
+Then, when sending the ATH command, use `<user><web-compact-ticket /></user>` as the whole payload.
+
+    ATH 2 CON\USER 37
+
+    <user><web-compact-ticket /></user>
+
+The outlook.com web client seems to request a UIC too from `https://skypewebexperience.live.com/v1/User/Initialization` (with cookies + the `trouterurl` and `connectionid` POST parameters). If requested correctly, the UIC is in the MappingContainer field of the json response. This might be important at some point. For now it seems to be enough to just skip it.
