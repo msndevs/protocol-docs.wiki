@@ -120,3 +120,11 @@ And just copy that ticket inside `<ssl-compact-ticket>` as follows
     <user><ssl-compact-ticket>t=.............very long base64 string here...............</ssl-compact-ticket><ssl-site-name>chatservice.live.com</ssl-site-name></user>
 
 That's all!
+
+# Skype usernames
+
+Logging in with skype usernames requires using a bunch of cryptography to generate the UIC.
+
+There's an implementation of skype username login here: https://github.com/uunicorn/pyskype
+
+TODO: document this
