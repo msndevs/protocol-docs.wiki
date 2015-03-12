@@ -47,3 +47,68 @@ Then, when sending the ATH command, use `<user><web-compact-ticket /></user>` as
     <user><web-compact-ticket /></user>
 
 The outlook.com web client seems to request a UIC too from `https://skypewebexperience.live.com/v1/User/Initialization` (with cookies + the `trouterurl` and `connectionid` POST parameters). If requested correctly, the UIC is in the MappingContainer field of the json response. This might be important at some point. For now it seems to be enough to just skip it.
+
+## Good old MSNP15-style SOAP requests and ssl-compact-ticket
+
+Useful for clients that are migrating from earlier protocol, versions, the same SOAP request explained here still works: <http://msnpiki.msnfanatic.com/index.php/MSNP15:SSO> ("Computing the return value" is irrelevant, however)
+
+Use the following parameters:
+
+* POST to https://login.live.com/RST.srf
+* Domain: `chatservice.live.com` (for `<wsa:Address>` below)
+* Policy Ref URI: `MBI_SSL` (for `<wsse:PolicyReference URI="MBI_SSL">` below)
+* Set the user's username and password in `<wsse:Username>` and `<wsse:Password>`.
+
+Here's a SOAP payload to request only this token:
+
+```xml
+<Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/"
+   xmlns:wsse="http://schemas.xmlsoap.org/ws/2003/06/secext"
+   xmlns:wsp="http://schemas.xmlsoap.org/ws/2002/12/policy"
+   xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/03/addressing"
+   xmlns:wst="http://schemas.xmlsoap.org/ws/2004/04/trust"
+   xmlns:ps="http://schemas.microsoft.com/Passport/SoapServices/PPCRL">
+   <Header>
+       <wsse:Security>
+           <wsse:UsernameToken Id="user">
+               <wsse:Username>username@hotmail.com</wsse:Username>
+               <wsse:Password>password-here</wsse:Password>
+           </wsse:UsernameToken>
+       </wsse:Security>
+   </Header>
+   <Body>
+       <ps:RequestMultipleSecurityTokens Id="RSTS">
+           <wst:RequestSecurityToken Id="RST0">
+               <wst:RequestType>http://schemas.xmlsoap.org/ws/2004/04/security/trust/Issue</wst:RequestType>
+               <wsp:AppliesTo>
+                   <wsa:EndpointReference>
+                       <wsa:Address>chatservice.live.com</wsa:Address>
+                   </wsa:EndpointReference>
+               </wsp:AppliesTo>
+               <wsse:PolicyReference URI="MBI_SSL"></wsse:PolicyReference>
+           </wst:RequestSecurityToken>
+       </ps:RequestMultipleSecurityTokens>
+   </Body>
+</Envelope>
+```
+
+You might want to add more entries to `RequestMultipleSecurityTokens` to access other sites, such as soap contact lists. That's explained in MSNPiki. TODO: move that over here.
+
+Once you get that reply, the interesting part is here:
+
+```xml
+[snip]
+<wst:RequestedSecurityToken>
+    <wsse:BinarySecurityToken Id="Compact0">t=.............very long base64 string here...............&amp;p=</wsse:BinarySecurityToken>
+</wst:RequestedSecurityToken>
+```
+
+`Id="Compact0"` corresponds to `Id="RST0"`
+
+And just copy that ticket inside `<ssl-compact-ticket>` as follows
+
+    ATH 2 CON\USER 110
+
+    <user><ssl-compact-ticket>t=.............very long base64 string here...............</ssl-compact-ticket><ssl-site-name>chatservice.live.com</ssl-site-name></user>
+
+That's all!
