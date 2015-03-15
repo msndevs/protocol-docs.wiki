@@ -10,6 +10,13 @@ The cookies are sufficient for logging in. However, some versions of the webclie
 3. POST that object to `https://skypewebexperience.live.com/v1/user/Initialization`, with the Content-Type set correctly and being sure to include the cookies.
 4. The response you get from that contains the `uic` as the value of `MappingContainer`.
 
+The `uic` value is used in the `ATH CON\USER` message:
+```
+ATH 2 CON\USER 312
+
+<user><uic>AAAAABnpOEW...vLV7w==</uic><web-compact-ticket /></user>
+```
+
 ## HTTP gateway
 This seems to be a variation on long polling: ie, POST things you want to send, and keep a connection open for the server to send you things.
 
