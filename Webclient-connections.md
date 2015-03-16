@@ -18,13 +18,21 @@ ATH 2 CON\USER 312
 ```
 
 ## HTTP gateway
-This seems to be a variation on long polling: ie, POST things you want to send, and keep a connection open for the server to send you things.
+
+This is essentially the same method used by MSNP8-era clients: http://www.hypothetic.org/docs/msn/general/http_connections.php
+
+The main difference is that HTTPS is enforced now, and the `Lifespan` parameter allows for long-polling.
+
+It's just that: POST things you want to send, and keep a connection open for the server to send you things.
 
 To start a session, POST your initial MSNP messages to `https://geo.gateway.messenger.live.com/gateway/gateway.dll?Version=1&Protocol=mtp&Action=open&Server=NS&IP=none`. There are two additional headers to be aware of that the webclient sends:
 ```
 X-MSN-Auth: Use-Cookie
 X-Requested-Session-Content-Type: text/html
 ```
+
+`X-Requested-Session-Content-Type` is optional, probably just there to fix web browser compatibility issues. If not specified, the response content type is `application/x-msn-messenger`.
+
 
 The response body will be whatever MSNP messages the server deems necessary to send you, and will have some interesting headers:
 ```
