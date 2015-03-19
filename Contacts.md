@@ -1,5 +1,5 @@
 ## Outlook.com
-The web interface loads the contact list by `GET`ting `https://people.directory.live.com/people/abcore?SerializeAs=<type>&market=en-gb&appid=3C48F07D-DE71-490C-B263-A78CFB1CA351&version=W5.M2&cbus=<float>`, with the cookies form the login screen.
+The web interface loads the contact list by `GET`ting `https://people.directory.live.com/people/abcore?SerializeAs=<type>&market=en-gb&appid=3C48F07D-DE71-490C-B263-A78CFB1CA351&version=W5.M2&cbus=<float>` with the cookies form the login screen.
 
 `cbus` and `version` are optional, and don't appear to be of any use. At least, you seem to get the same result leaving them out.
 
