@@ -8,8 +8,8 @@ The web interface loads the contact list by `GET`ting `https://people.directory.
 Type    | Description
 --------|-------------
 xml     | Ordinary XML (the default).
-json    | The string "<json>" followed by JSON.
-compact | The string "<json>" followed by "compacted" JSON.
+json    | The string `<json>` followed by JSON.
+compact | The string `<json>` followed by "compacted" JSON.
 
 This last type is the one that outlook.com requests, and consists of something resembling JSON arrays of strings, arrays, and nulls, except for the token `null` having been replaced by nothing, so `[null,null,null,1]` would be `[,,,1]`.
 
