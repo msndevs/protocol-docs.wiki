@@ -1,17 +1,21 @@
 MSNP21 introduced the concept of two-letter "services". Each of these provide a subset of properties associated with the user account, or with the particular client they are running, in the case of endpoint data.
 
-These two-letters are used in the `PUT MSGR\CONTACTS` (MSNP24) / ADL (MSNP21) payload
+These two-letter services are used in the `n="..."` attribute of the `PUT MSGR\CONTACTS` (MSNP24) / `ADL` (MSNP21) payload
 
-   <c n="username" t="8"><s l="3" n="PE"/><s l="3" n="IM"/><s l="3" n="SKP"/><s l="3" n="PUB"/></c>
+```
+<c n="username" t="8"><s l="3" n="PE"/><s l="3" n="IM"/><s l="3" n="SKP"/><s l="3" n="PUB"/></c>
+```
 
 And in the payloads of `NFY PUT /user`:
 
-   <user>
-   <s n="IM"><Status>NLN</Status><CurrentMedia></CurrentMedia></s>
-   ...
-   <sep n="IM" epid="{9b7af5f5-8e29-c58e-42b4-a64d07ac70e7}"><Capabilities>0:4194560</Capabilities></sep>
-   ...
-   </user>
+```
+<user>
+<s n="IM"><Status>NLN</Status><CurrentMedia></CurrentMedia></s>
+...
+<sep n="IM" epid="{9b7af5f5-8e29-c58e-42b4-a64d07ac70e7}"><Capabilities>0:4194560</Capabilities></sep>
+...
+</user>
+```
 
 Where `<s>` tags include service data values and `<sep>` include endpoint data values, and there's one `<sep>` for each connected client.
 
