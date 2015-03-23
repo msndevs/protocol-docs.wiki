@@ -20,3 +20,7 @@ This wiki attempts to document the MSNP version used by skype, sometimes referre
 * [kythyria's skype protocol notes](https://github.com/kythyria/gallus/blob/master/doc/skypenotes.md)
 * [dx's general msn notes](http://wiki.dequis.org/projects/msn/)
 * [Messengergeek's blog](http://messengergeek.wordpress.com/) - status updates
+
+## IRC channel
+
+\#msndevs in freenode
