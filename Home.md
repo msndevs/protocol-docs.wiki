@@ -7,8 +7,9 @@ This wiki attempts to document the MSNP version used by skype, sometimes referre
 ## Implementations
 
 * [uunicorn/pyskype](https://github.com/uunicorn/pyskype) - main reference for UIC generation with skype username login
+* [msndevs/skylogin](https://github.com/msndevs/skylogin) - C implementation of UIC generation as a library
 * [kythyria/gallus](https://github.com/kythyria/gallus) - a few login methods and contact list fetching
-* [bitlbee's wip/msn branch](https://github.com/bitlbee/bitlbee/compare/wip/msn) - still MSNP21
+* [bitlbee's wip/msnp24 branch](https://github.com/bitlbee/bitlbee/compare/wip/msnp24)
 
 ## External resources
 
