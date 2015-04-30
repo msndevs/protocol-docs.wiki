@@ -192,3 +192,5 @@ Then just login with that UIC:
 
     <user><uic>{your UIC}</uic><id>{Your Skype Username}</id></user>
 
+# Flowchart for login process
+![](http://dose.0wnz.at/Skypelogin.png)
