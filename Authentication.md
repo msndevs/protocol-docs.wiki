@@ -151,9 +151,14 @@ Then call SkyLogin_GetCredentialsUIC() with an output buffer of 1024 bytes to fi
 
 If it was successful, do login with:
 
-`    ATH 2 CON\USER 110`
+`    ATH 2 CON\USER 110
 
-    `<user><ssl-compact-ticket>t={service::ssl.live.com::MBI_SSL token}</ssl-compact-ticket><uic>{UIC acquired from Skylogin}</uic><id>{Your MSN username}</id><alias>{Username of Skype Partner account}</alias></user>`
+    <user>
+      <ssl-compact-ticket>t={service::ssl.live.com::MBI_SSL token}</ssl-compact-ticket>
+      <uic>{UIC acquired from Skylogin}</uic>
+      <id>{Your MSN username}</id>
+      <alias>{Username of Skype Partner account}</alias>
+    </user>`
 
 If you don't have  the username of the Skype Partner account, you can get it from Skylogin with SkyLogin_GetUser().
 
@@ -166,14 +171,14 @@ We wrote our own C implementation that you can use as a library for your client:
 
 The login flow with a Skype username is easer than all the OAuth stuff required for MSN accounts mentioned above. On CNT call, you get a nonce:
 
-`CNT 5 CON 126`
+`CNT 5 CON 126
 
-`<connect-response><ver>2</ver><qostest>false</qostest><nonce>3d97e3ac-4df8-3d88-c35f-e96242d1efcd</nonce></connect-response> `
+<connect-response><ver>2</ver><qostest>false</qostest><nonce>3d97e3ac-4df8-3d88-c35f-e96242d1efcd</nonce></connect-response> `
 
 User Skylogin SkyLogin_PerformLogin() with username and password to login to Skype server. Then generate the UIC with SkyLogin_CreateUICString() using the given nonce and you get back a UIC if login succeeds.
 Then just login with that UIC:
 
-`    ATH 2 CON\USER 110`
+`    ATH 2 CON\USER 110
 
-    `<user><uic>{your UIC}</uic><id>{Your Skype Username}</id></user>`
+    <user><uic>{your UIC}</uic><id>{Your Skype Username}</id></user>`
 
