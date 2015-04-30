@@ -60,12 +60,12 @@ The outlook.com web client seems to request a UIC too from `https://skypewebexpe
 
 The Location: HTTP-Header field in the 302 redirect from post.srf above contains a redirect-URL of oauth20_desktop.srf which contains an access_token and a refresh_token which you should extract (note that it's URLencoded, of course!):
 
-Location: https://login.live.com/oauth20_desktop.srf?lc=1031#access_token=....very long base64 string here....&token_type=bearer&expires_in=86400&scope=service::skype.com::MBI_SSL&refresh_token=....another base64 string....&state=999&user_id=...some hex int64...
+`Location: https://login.live.com/oauth20_desktop.srf?lc=1031#access_token=....very long base64 string here....&token_type=bearer&expires_in=86400&scope=service::skype.com::MBI_SSL&refresh_token=....another base64 string....&state=999&user_id=...some hex int64...`
 
 There is also expires_in parameter in seconds that specifies the number of seconds from now on when the acquired token expires. Currently this is always 1 day.
 
-Using the refresh_token, POST to https://login.live.com/oauth20_token.srf with parameters 
-client_id=00000000480BC46C&scope={requested scope}&grant_type=refresh_token&refresh_token={refresh_token} as described in the OAuth docs by Microsoft. The requested scope can be one of the following:
+Using the refresh_token, POST to `https://login.live.com/oauth20_token.srf with parameters `
+`client_id=00000000480BC46C&scope={requested scope}&grant_type=refresh_token&refresh_token={refresh_token}` as described in the OAuth docs by Microsoft. The requested scope can be one of the following:
 
 Scope                              | Description
 ---------------------------------- | -----
