@@ -91,7 +91,7 @@ You get back a bunch of JSON data to parse including the same parameters as in t
 Just fetch the service::ssl.live.com::MBI_SSL token via the method mentioned above.
 
 ### Way to get ssl-compact-ticket via SOAP
-This method is not recommended, as it doesn't generate the necessary <uic>, but as it still generates a valid ssl-compact-ticket, it is documented here just for the sake of completeness.
+This method is not recommended, as it doesn't generate the necessary `<uic>`, but as it still generates a valid ssl-compact-ticket, it is documented here just for the sake of completeness.
 Useful for clients that are migrating from earlier protocol versions, the same SOAP request explained here still works: <http://msnpiki.msnfanatic.com/index.php/MSNP15:SSO> ("Computing the return value" is irrelevant, however)
 
 Use the following parameters:
