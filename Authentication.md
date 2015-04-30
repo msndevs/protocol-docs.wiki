@@ -28,7 +28,7 @@ See also:
 
  * [Official docs for microsoft's oauth 2.0 interface](https://msdn.microsoft.com/en-us/library/dn631818.aspx)
 
-### Getting the cookies without a browser
+### Login without a browser
 
 Request the same URL as the previous section. Keep the MSPOK cookie.
 
@@ -44,7 +44,7 @@ password  | Password for that account
 
 If all goes well, you are redirected to the same place as the previous section. If not, look for `sErrTxt:` followed by a Javascript string, the string including an error message.
 
-### Authenticating with HTTPS method
+### Authenticating with HTTPS method and cookies
 
 When sending HTTPS requests to the gateway, include the `X-MSN-Auth: Use-Cookie` header and the `MSPAuth`, `MSPProf`, `WLSSC` cookies from above
 
@@ -54,10 +54,34 @@ Then, when sending the ATH command, use `<user><web-compact-ticket /></user>` as
 
     <user><web-compact-ticket /></user>
 
-The outlook.com web client seems to request a UIC too from `https://skypewebexperience.live.com/v1/User/Initialization` (with cookies + the `trouterurl` and `connectionid` POST parameters). If requested correctly, the UIC is in the MappingContainer field of the json response. This might be important at some point. For now it seems to be enough to just skip it.
+The outlook.com web client seems to request a UIC too from `https://skypewebexperience.live.com/v1/User/Initialization` (with cookies + the `trouterurl` and `connectionid` POST parameters). If requested correctly, the UIC is in the MappingContainer field of the json response. This is useful if you want to do a login without Skylogin library.
+
+### Authenticating with oauth
+
+The Location: HTTP-Header field in the 302 redirect from post.srf above contains a redirect-URL of oauth20_desktop.srf which contains an access_token and a refresh_token which you should extract (note that it's URLencoded, of course!):
+
+Location: https://login.live.com/oauth20_desktop.srf?lc=1031#access_token=....very long base64 string here....&token_type=bearer&expires_in=86400&scope=service::skype.com::MBI_SSL&refresh_token=....another base64 string....&state=999&user_id=...some hex int64...
+
+There is also expires_in parameter in seconds that specifies the number of seconds from now on when the acquired token expires. Currently this is always 1 day.
+
+Using the refresh_token, POST to https://login.live.com/oauth20_token.srf with parameters 
+client_id=00000000480BC46C&scope={requested scope}&grant_type=refresh_token&refresh_token={refresh_token} as described in the OAuth docs by Microsoft. The requested scope can be one of the following:
+
+Scope                              | Description
+---------------------------------- | -----
+service::login.skype.com::MBI_SSL  | Required for Login on real Skype Login-Server using i.e. skylogin. This is the way Skype does it.
+service::ssl.live.com::MBI_SSL     | To be used as <ssl-compact-ticket> on ATH CON\USER
+service::contacts.msn.com::MBI_SSL | Used for Contact list handling already known from MSNP18
+service::m.hotmail.com::MBI_SSL    | ActiveSync contactlist auth token, if you want (and can) use it.
+
 
 ## ssl-compact-ticket method
 
+### Getting the ssl-compact ticket with OAuth.
+Just fetch the service::ssl.live.com::MBI_SSL token via the method mentioned above.
+
+### Way to get ssl-compact-ticket via SOAP
+This method is not recommended, as it doesn't generate the necessary <uic>, but as it still generates a valid ssl-compact-ticket, it is documented here just for the sake of completeness.
 Useful for clients that are migrating from earlier protocol versions, the same SOAP request explained here still works: <http://msnpiki.msnfanatic.com/index.php/MSNP15:SSO> ("Computing the return value" is irrelevant, however)
 
 Use the following parameters:
@@ -119,12 +143,37 @@ And just copy that ticket inside `<ssl-compact-ticket>` as follows
 
     <user><ssl-compact-ticket>t=.............very long base64 string here...............</ssl-compact-ticket><ssl-site-name>chatservice.live.com</ssl-site-name></user>
 
-That's all!
+### Getting the UIC 
+The UIC is required to successfully logon. For MSN-Users, this is acquired from the Skype Login servers, so you can use the skylogin library. 
+First, fetch a service::login.skype.com::MBI_SSL token via the method mentioned above.
+Call SkyLogin_PerformLoginOAuth() with that token as a parameter.
+Then call SkyLogin_GetCredentialsUIC() with an output buffer of 1024 bytes to fill in UIC.
+
+If it was successful, do login with:
+
+    ATH 2 CON\USER 110
+
+    <user><ssl-compact-ticket>t={service::ssl.live.com::MBI_SSL token}</ssl-compact-ticket><uic>{UIC acquired from Skylogin}</uic><id>{Your MSN username}</id><alias>{Username of Skype Partner account}</alias></user>
+
+If you don't have  the username of the Skype Partner account, you can get it from Skylogin with SkyLogin_GetUser().
 
 # Skype usernames
 
-Logging in with skype usernames requires using a bunch of cryptography to generate the UIC.
+Logging in with skype usernames requires using a bunch of cryptography to generate the UIC as well.
 
-There's an implementation of skype username login here: https://github.com/uunicorn/pyskype
+There's a python implementation of skype username login here: https://github.com/uunicorn/pyskype
+We wrote our own C implementation that you can use as a library for your client: https://github.com/msndevs/skylogin
 
-TODO: document this
+The login flow with a Skype username is easer than all the OAuth stuff required for MSN accounts mentioned above. On CNT call, you get a nonce:
+
+CNT 5 CON 126
+
+<connect-response><ver>2</ver><qostest>false</qostest><nonce>3d97e3ac-4df8-3d88-c35f-e96242d1efcd</nonce></connect-response> 
+
+User Skylogin SkyLogin_PerformLogin() with username and password to login to Skype server. Then generate the UIC with SkyLogin_CreateUICString() using the given nonce and you get back a UIC if login succeeds.
+Then just login with that UIC:
+
+    ATH 2 CON\USER 110
+
+    <user><uic>{your UIC}</uic><id>{Your Skype Username}</id></user>
+
