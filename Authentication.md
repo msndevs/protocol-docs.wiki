@@ -74,6 +74,16 @@ service::ssl.live.com::MBI_SSL     | To be used as `<ssl-compact-ticket>` on ATH
 service::contacts.msn.com::MBI_SSL | Used for Contact list handling already known from MSNP18
 service::m.hotmail.com::MBI_SSL    | ActiveSync contactlist auth token, if you want (and can) use it.
 
+You get back a bunch of JSON data to parse including the same parameters as in the OAuth Location: response  above. You need to extract the access_token from there:
+
+`{
+    "access_token":"....some base64 encoded token you need...",
+    "expires_in":86400,
+    "refresh_token":"...base64 encoded refresh token, not needed...",
+    "scope":"...the scope that you requested...",
+    "token_type":"bearer",
+    "user_id":"...your user_id..."
+}`
 
 ## ssl-compact-ticket method
 
