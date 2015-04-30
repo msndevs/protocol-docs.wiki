@@ -70,7 +70,7 @@ Using the refresh_token, POST to `https://login.live.com/oauth20_token.srf` with
 Scope                              | Description
 ---------------------------------- | -----
 service::login.skype.com::MBI_SSL  | Required for Login on real Skype Login-Server using i.e. skylogin. This is the way Skype does it.
-service::ssl.live.com::MBI_SSL     | To be used as <ssl-compact-ticket> on ATH CON\USER
+service::ssl.live.com::MBI_SSL     | To be used as `<ssl-compact-ticket>` on ATH CON\USER
 service::contacts.msn.com::MBI_SSL | Used for Contact list handling already known from MSNP18
 service::m.hotmail.com::MBI_SSL    | ActiveSync contactlist auth token, if you want (and can) use it.
 
