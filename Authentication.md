@@ -64,7 +64,7 @@ The Location: HTTP-Header field in the 302 redirect from post.srf above contains
 
 There is also expires_in parameter in seconds that specifies the number of seconds from now on when the acquired token expires. Currently this is always 1 day.
 
-Using the refresh_token, POST to `https://login.live.com/oauth20_token.srf with parameters `
+Using the refresh_token, POST to `https://login.live.com/oauth20_token.srf` with parameters 
 `client_id=00000000480BC46C&scope={requested scope}&grant_type=refresh_token&refresh_token={refresh_token}` as described in the OAuth docs by Microsoft. The requested scope can be one of the following:
 
 Scope                              | Description
