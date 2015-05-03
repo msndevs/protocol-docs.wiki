@@ -1,3 +1,5 @@
+Groupchats are supported with VER 2 of the protocol, so you need to send `<ver>2</ver>` in BND command, otherwise, groupchats will be disabled and you receive a notification that they are not available at this endpoint.
+
 # Creation of groupchat
 ## Initiate
 ### Send
