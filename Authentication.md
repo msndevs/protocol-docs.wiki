@@ -54,7 +54,7 @@ Then, when sending the ATH command, use `<user><web-compact-ticket /></user>` as
 
     <user><web-compact-ticket /></user>
 
-The outlook.com web client seems to request a UIC too from `https://skypewebexperience.live.com/v1/User/Initialization` (with cookies + the `trouterurl` and `connectionid` POST parameters). If requested correctly, the UIC is in the MappingContainer field of the json response. This is useful if you want to do a login without Skylogin library.
+The outlook.com web client seems to request a UIC too from `https://skypewebexperience.live.com/v1/User/Initialization` (with cookies + the `trouterurl` and `connectionid` POST parameters). If requested correctly, the UIC is in the MappingContainer field of the json response. 
 
 ### Authenticating with oauth
 
@@ -85,13 +85,38 @@ You get back a bunch of JSON data to parse including the same parameters as in t
     "user_id":"...your user_id..."
 }`
 
-## ssl-compact-ticket method
+## ssl-compact-ticket method (Skylogin)
+
+This method can be used to authenticate with the help of our SkyLogin library and the Skype login-Servers.
 
 ### Getting the ssl-compact ticket with OAuth.
 Just fetch the service::ssl.live.com::MBI_SSL token via the method mentioned above.
 
-### Way to get ssl-compact-ticket via SOAP
-This method is not recommended, as it doesn't generate the necessary `<uic>`, but as it still generates a valid ssl-compact-ticket, it is documented here just for the sake of completeness.
+### Getting the UIC 
+The UIC is required to successfully logon.
+First, fetch a service::login.skype.com::MBI_SSL token via the method mentioned above.
+Call SkyLogin_PerformLoginOAuth() with that token as a parameter.
+Then call SkyLogin_GetCredentialsUIC() with an output buffer of 1024 bytes to fill in UIC.
+
+If it was successful, do login with:
+
+```xml
+ATH 2 CON\USER 110
+
+<user>
+  <ssl-compact-ticket>t={service::ssl.live.com::MBI_SSL token}</ssl-compact-ticket>
+  <uic>{UIC acquired from Skylogin}</uic>
+  <id>{Your MSN username}</id>
+  <alias>{Username of Skype Partner account}</alias>
+</user>
+```
+If you don't have the username of the Skype Partner account, you can get it from Skylogin with SkyLogin_GetUser().
+
+## ssl-compact-ticket method (chatservice.live.com)
+
+This method can be used to authenticate with just plain Web-Calls without the need to use our Skylogin-Library.
+
+### Getting the ssl-compact ticket with SOAP.
 Useful for clients that are migrating from earlier protocol versions, the same SOAP request explained here still works: <http://msnpiki.msnfanatic.com/index.php/MSNP15:SSO> ("Computing the return value" is irrelevant, however)
 
 Use the following parameters:
@@ -149,48 +174,84 @@ Once you get that reply, the interesting part is here:
 
 And just copy that ticket inside `<ssl-compact-ticket>` as follows
 
-    ATH 2 CON\USER 110
+```xml
+ATH 2 CON\USER 110
 
-    <user><ssl-compact-ticket>t=.............very long base64 string here...............</ssl-compact-ticket><ssl-site-name>chatservice.live.com</ssl-site-name></user>
+<user>
+  <ssl-compact-ticket>t=.........very long base64 string here.........</ssl-compact-ticket>
+  <ssl-site-name>chatservice.live.com</ssl-site-name>
+</user>
+```
 
 ### Getting the UIC 
-The UIC is required to successfully logon. For MSN-Users, this is acquired from the Skype Login servers, so you can use the skylogin library. 
-First, fetch a service::login.skype.com::MBI_SSL token via the method mentioned above.
-Call SkyLogin_PerformLoginOAuth() with that token as a parameter.
-Then call SkyLogin_GetCredentialsUIC() with an output buffer of 1024 bytes to fill in UIC.
+The UIC is required to successfully logon. 
+It can be fetched from `https://skypewebexperience.live.com/v1/User/Initialization` (with cookies + the `trouterurl` and `connectionid` POST parameters and Content-Type aplication/json):
+
+```
+{"trouterurl":"https://","connectionid":"a"}
+```
+
+You get back:
+```
+{"TPC":{
+  "Issuer":"edf",
+  "Se":"1431768898344",
+  "Signature":"zv58LRCrIoPQO8kPdv4hGDEGKWwro-0CP3JWk_ifESE",
+  "Sp":"connect",
+  "Sr":"a",
+  "St":"1431687780344"
+ },
+ "MappingContainer":"AAAAAAO...Ss0IdRg==",
+ "MappingSkypeName":"X",
+ "MappingStatus":"ACTIVE",
+ "RegistrationId":"4b94d72f-ba0b-483c-9967-3adcc47a4601",
+ "SupportsSkypeCalling":true,
+ "SupportsChat":true,
+ "registrationTTLRefreshSeconds":13230
+}
+```
+
+If requested correctly, the UIC is in the MappingContainer field of the json response. 
 
 If it was successful, do login with:
 
-    ATH 2 CON\USER 110
+```xml
+ATH 2 CON\USER 110
 
-    <user>
-      <ssl-compact-ticket>t={service::ssl.live.com::MBI_SSL token}</ssl-compact-ticket>
-      <uic>{UIC acquired from Skylogin}</uic>
-      <id>{Your MSN username}</id>
-      <alias>{Username of Skype Partner account}</alias>
-    </user>
-
-If you don't have  the username of the Skype Partner account, you can get it from Skylogin with SkyLogin_GetUser().
+<user>
+  <ssl-compact-ticket>{BinarySecurityToken from SOAP request}</ssl-compact-ticket>
+  <uic>{UIC from MappingContainer}</uic>
+  <ssl-site-name>chatservice.live.com</ssl-site-name>
+</user>
+```
 
 # Skype usernames
 
 Logging in with skype usernames requires using a bunch of cryptography to generate the UIC as well.
 
 There's a python implementation of skype username login here: https://github.com/uunicorn/pyskype
-We wrote our own C implementation that you can use as a library for your client: https://github.com/msndevs/skylogin
+We wrote our own C implementation (the already mentioned SkyLogin library) that you can use as a library for your client: https://github.com/msndevs/skylogin
 
 The login flow with a Skype username is easer than all the OAuth stuff required for MSN accounts mentioned above. On CNT call, you get a nonce:
 
-    CNT 5 CON 126
+```xml
+CNT 5 CON 126
 
-    <connect-response><ver>2</ver><qostest>false</qostest><nonce>3d97e3ac-4df8-3d88-c35f-e96242d1efcd</nonce></connect-response> 
+<connect-response>
+  <ver>2</ver>
+  <qostest>false</qostest>
+  <nonce>3d97e3ac-4df8-3d88-c35f-e96242d1efcd</nonce>
+</connect-response> 
+```
 
 User Skylogin SkyLogin_PerformLogin() with username and password to login to Skype server. Then generate the UIC with SkyLogin_CreateUICString() using the given nonce and you get back a UIC if login succeeds.
 Then just login with that UIC:
 
-    ATH 2 CON\USER 110
+```xml
+ATH 2 CON\USER 110
 
-    <user><uic>{your UIC}</uic><id>{Your Skype Username}</id></user>
+<user><uic>{your UIC}</uic><id>{Your Skype Username}</id></user>
+```
 
 # Flowchart for login process
-![](http://dose.0wnz.at/Skypelogin.png)
+![](http://dose.0wnz.at/Skypelogin.png#1)
