@@ -28,31 +28,120 @@ Presumably `<ver>` selects a protocol version. It's not clear what the differenc
 *See [Authentication](Authentication).*
 
 ## `BND CON\MSGR`
-Do something related to MPOP.
-```XML
-<msgr>
-  <ver>2</ver>
-  <client>
-    <name>msgrliboutlook</name>
-    <ver>6.4.0.0</ver>
-  </client>
-  <epid>{0065fdd0-0043-d90a-00a3-7d9900719f46}</epid>
-</msgr>
-```
-`<epid>` is any UUID, and is a unique identifier for this client instance.
+*See [Authentication](Authentication#after-ath).*
 
-The response looks like this:
-```
-BND 3 CON 660
-UtcTime: 1426463998
-Set-Registration: U2ln...base64...OjI7
-Registration-Token-Expiry: 1426550398
-Context: 36...hex...48
+## `PUT MSGR\ACTIVEENDPOINT`
 
-<msgr-response>
-  <ver>2</ver>
-  <utctime>1426463998</utctime>
-  <nonce>21297165061723964870</nonce>
-  <sample-window>0</sample-window>
-</msgr-response>
+```xml
+<activeendpoint>
+  <timeout>{nn}</timeout>
+</activeendpoint>
 ```
+
+Unknown? Not used.
+
+## `PUT MSGR\CHALLENGE`
+*See [Authentication](Authentication).*
+
+## `PUT MSGR\CONTACTS`
+*See [Subscriptions](Subscriptions).*
+
+## `PUT MSGR\PARTNERS`
+
+```xml
+<partners>
+  <type>ABCH</type>
+</partners>
+```
+
+Unknown? Not used.
+
+## `PUT MSGR\OPTIONS`
+
+```xml
+<options>
+  <pwrmode>1</pwrmode>
+  <deliveryConfirmation>true</deliveryConfirmation>
+  <batchtimeout>10</batchtimeout>
+</options>
+```
+
+Unknown? Not used.
+
+## `PUT MSGR\NETWORKS`
+
+```xml
+<networks>
+  <network>fb</network>
+</networks>
+```
+
+Seems to be related to other networks like i.e. Facebook in this sample.
+Curently no sample.
+
+## `PUT MSGR\REPORTSPAM`
+
+```xml
+<reportspam>
+  <alias>{wluid}</alias>
+</reportspam>
+```
+
+May be used to report abusive Skype and MSN contacts.
+
+
+## `PUT MSGR\CONVERSATION`
+
+```xml
+PUT 26 MSGR\CONVERSATION 590
+Registration: ...some long base64...
+
+<conversation>
+  <id>8:live:user1</id>
+  <properties>
+    <consumptionhorizon>1431964251000;1431964252000;2928664941477818879</consumptionhorizon>
+  </properties>
+</conversation>
+```
+
+Sets properties for a given conversation (`id` can be another member
+for P2P chat or a Groupchat (=thread) ID.
+
+`consumptionshorizon` seems to consits of 2 Unix-Timestamps in ms
+and an unknown identifier. Usually also results in a `NFY MSGR\CONVERSATION`
+
+## `PUT MSGR\SUBSCRIPTIONS`
+*See [Subscriptions](Subscriptions).*
+
+## `PUT MSGR\THREAD`
+*See [Threads](Threads-(Groupchats)).*
+
+## `GET MSGR\IMONLINE`
+Unknown.
+
+## `GET MSGR\PRESENCE`
+
+```xml
+<presence>
+  <contact>{wluid}</contact>
+</presence>
+```
+Unknown. Results in a presence-response but without really usable info...?
+
+## `GET MSGR\RECENTCONVERSATIONS`
+*See [Synchronizing](Synchronizing).*
+
+## `GET MSGR\MESSAGESBYCONVERSATION`
+*See [Synchronizing](Synchronizing).*
+
+
+## `GET MSGR\THREADS`
+*See [Threads](Threads-(Groupchats)).*
+
+## `GET MSGR\CONVERSATIONS`
+```xml
+<conversations>
+  <conversation><id>{id}</id></conversation>
+</conversations>
+```
+Unknown. Fetch infos for conversations?
