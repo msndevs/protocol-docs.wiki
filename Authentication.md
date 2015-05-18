@@ -255,3 +255,93 @@ ATH 2 CON\USER 110
 
 # Flowchart for login process
 ![](http://dose.0wnz.at/Skypelogin.png#1)
+
+#After ATH
+After you sent your ATH and login succeeded, you receive an auth-response:
+
+```xml
+ATH 6 CON 131
+
+<auth-response>
+  <new-thread-allowed>false</new-thread-allowed>
+  <p2p-migration-allowed>false</p2p-migration-allowed>
+</auth-response>
+```
+
+Following that, you need to introduce your client to the server by sending
+the BND CON\MSGR command to the server:
+
+```xml
+BND 7 CON\MSGR 180
+
+<msgr>
+  <ver>2</ver>
+  <altVersions><ver>1</ver></altVersions>
+  <client>
+    <name>Skype</name>
+    <ver>0/6.16.0.105/259/</ver>
+  </client>
+  <epid>EB80C4E5-10DC-11D2-8C04-00A0C94C5D75</epid>
+</msgr>
+```
+
+`epid` is an UUID identifying your machine. This is already known from 
+earlier MSN versions.
+`ver`specifies the protocol version you support. In Version 2, you can register
+for status notifications and get and must send Registration: MIME-Headers.
+
+The server replies with a BND answer and a nonce that you need to auth with:
+
+```xml
+BND 7 CON 660
+UtcTime: 1431516231
+Set-Registration: ....long base64 string....
+Registration-Token-Expiry: 1431602631
+Context: 1B8D4AA7AD8F8D02
+
+<msgr-response>
+  <ver>2</ver>
+  <utctime>1431514361</utctime>
+  <nonce>1489346893432768563572687681</nonce>
+  <sample-window>0</sample-window>
+</msgr-response>
+```
+
+You need to calculate a challenge from the Nonce to authenticate yourself as official
+client. The algorithm is the same as with [earlier CHL-Answers in protocol](https://imfreedom.org/wiki/MSN:NS/Challenges).
+This involves calculation based on Protocol Challenge and Product ID.
+You can use:
+
+Key         | Value
+----------- | ----------------
+productKey  | YMM8C_H7KCQ2S_KL
+productId   | PROD0090YUAUV{2B
+
+After calculating the challenge from it, issue a PUT MSGR\CHALLENGE with that
+in order to login:
+
+```xml
+PUT 8 MSGR\CHALLENGE 531
+Registration: ....long base64 string you received from Set-Registration answer....
+
+<challenge>
+  <appId>PROD0090YUAUV{2B</appId>
+  <response>c99982d67ac970226e97c23b686d06cc</response>
+</challenge>
+```
+
+`appId` is the productKey to be sent.
+As an answer you receive another ATH CON reply:
+
+```xml
+ATH 0 CON 158
+Context: 1B8D4AA7AD8F8D02
+
+<auth-response>
+  <new-thread-allowed>false</new-thread-allowed>
+  <p2p-migration-allowed>false</p2p-migration-allowed>
+</auth-response>
+```
+
+Now you are successfully logged in and can propagate your online status
+with `PUT MSGR\PRESENCE` etc.
