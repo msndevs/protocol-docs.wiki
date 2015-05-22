@@ -112,6 +112,33 @@ hi there! <ss type="smile">:)</ss>
 ## RichText/Location
 
 ## RichText/UriObject
+Sends a web address, i.e. when sharing Fotos via the Skype "cloud".
+
+```xml
+SDG 95 MSGR 763
+Registration: ...base64 registration...
+
+Routing: 1.0
+To: 8:live:user2
+From: 8:live:user2;epid={00155193-decb-dc89-95e0-43bd987ed463}
+
+Reliability: 1.0
+
+Messaging: 2.0
+Client-Message-ID: 6643607751647822671
+Message-Type: RichText/UriObject
+IM-Display-Name: User 1
+Content-Type: application/user+xml
+Content-Length: 456
+
+<URIObject type="Picture.1" uri="https://api.asm.skype.com/v1//objects/0-neu-d2-c00e2b95a2f4a0e8d99570be75395bfc" url_thumbnail="https://api.asm.skype.com/v1//objects/0-neu-d2-c00e2b95a2f4a0e8d99570be75395bfc/views/imgt1">
+<Title></Title>
+<Description></Description>
+Das freigegebene Foto finden Sie unter https://api.asm.skype.com/s/i?0-neu-d2-c00e2b95a2f4a0e8d99570be75395bfc
+<meta type="photo" originalName="ducky.jpg"/>
+<OriginalName v="ducky.jpg"/>
+</URIObject>
+```
 
 ## RichText/Sms
 
