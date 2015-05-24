@@ -114,6 +114,8 @@ hi there! <ss type="smile">:)</ss>
 ## RichText/UriObject
 Sends a web address, i.e. when sharing Fotos via the Skype "cloud".
 
+### Message
+
 ```xml
 SDG 95 MSGR 763
 Registration: ...base64 registration...
@@ -138,6 +140,63 @@ Das freigegebene Foto finden Sie unter https://api.asm.skype.com/s/i?0-neu-d2-c0
 <meta type="photo" originalName="ducky.jpg"/>
 <OriginalName v="ducky.jpg"/>
 </URIObject>
+```
+`uri` is the URL of the actual image. You can only fetch it by placing a skype_token in the Authorization: header (see below).
+
+`url_thumbnail` is the URL of the thumbnail preview image, i.e. to display in chat history. Also only available with Authorization: header.
+
+The text is the most compatible method to get the image. The user can click on the link and a new browser window is opened where the recipient needs to sign in to the Skype network and then can view the image.
+
+### Cloud sharing API
+To share something using the Microsoft Cloud services, you first need the [skype_token](Authentication#skype_token-cloud-based-apis) for authentication. With this token, you can access the
+contants being sent in the various URLs by sending the following `Authorization:` header:
+
+```
+Authorization:    skype_token {skypetoken}
+```
+
+Where `{skypetoken}` is the token you get like mentioned in Chapter [Authentication](Authentication).
+
+To upload an image to the cloud:
+
+* Fetch a new ID for the image to upload 
+```
+POST https://api.asm.skype.com/v1//objects
+
+Authorization:    skype_token {skypetoken}
+Content-Type:     application/json; charset=utf-8
+```
+And you receive a JSON object with the ID of your new upload:
+
+```
+{
+    "id": "0-neu-d3-c00e2b95a2f4a0e8d99570be75395bfc"
+}
+```
+
+* Assign read permissions for the object to the recipient(s)
+```
+PUT https://api.asm.skype.com/v1//objects/0-neu-d3-c00e2b95a2f4a0e8d99570be75395bfc/permissions
+
+Authorization:    skype_token {skypetoken}
+Content-Type:     application/json; charset=utf-8
+
+{
+    "live:user2": [
+        "read"
+    ]
+}
+```
+Don't forget to replace the ID in the URL with the one you received in Step 1.
+
+* Upload the image to the cloud storage
+```
+PUT https://api.asm.skype.com/v1//objects/0-neu-d3-c00e2b95a2f4a0e8d99570be75395bfc/content/imgpsh
+Authorization:    skype_token {skypetoken}
+Content-Type:     application/octet-stream
+
+
+{the image file contents}
 ```
 
 ## RichText/Sms
