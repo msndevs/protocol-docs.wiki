@@ -73,6 +73,7 @@ service::login.skype.com::MBI_SSL  | Required for Login on real Skype Login-Serv
 service::ssl.live.com::MBI_SSL     | To be used as `<ssl-compact-ticket>` on ATH CON\USER
 service::contacts.msn.com::MBI_SSL | Used for Contact list handling already known from MSNP18
 service::m.hotmail.com::MBI_SSL    | ActiveSync contactlist auth token, if you want (and can) use it.
+service::skype.com::MBI_SSL        | Used i.e. to get skype_token for cloud based APIs
 
 You get back a bunch of JSON data to parse including the same parameters as in the OAuth Location: response  above. You need to extract the access_token from there:
 
@@ -345,3 +346,28 @@ Context: 1B8D4AA7AD8F8D02
 
 Now you are successfully logged in and can propagate your online status
 with `PUT MSGR\PRESENCE` etc.
+
+# skype_token (Cloud based APIs)
+If you want to use the cloud based APIs, i.e. for Sharing images with other contacts via the Microsoft servers (don't expecty any privacy by using MSN protocol anyway, everything is stored and logged on Microsoft's servers), you need another token, the skype_token. Here is how to get it:
+
+## Fetch service::skype.com::MBI_SSL OAuth token
+Get the `service::skype.com::MBI_SSL` OAuth token like described  in [Authenticating with oauth](#authenticating-with-oauth).
+
+## Request skypetoken
+`POST https://api.skype.com/rps/skypetoken`
+with the following headers:
+```
+scopes:         client
+clientVersion:  0/7.4.85.102/259/
+access_token:   {skype.com oauth token}
+partner:        999
+```
+
+and you will receive the token as json:
+
+```
+{
+    "expiresIn": 86400,
+    "skypetoken": "....base64 skype token..."
+}
+```
