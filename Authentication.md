@@ -355,7 +355,7 @@ Get the `service::skype.com::MBI_SSL` OAuth token like described  in [Authentica
 
 ## Request skypetoken
 `POST https://api.skype.com/rps/skypetoken`
-with the following headers:
+with the following POST fields:
 ```
 scopes:         client
 clientVersion:  0/7.4.85.102/259/
