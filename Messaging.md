@@ -141,7 +141,13 @@ Das freigegebene Foto finden Sie unter https://api.asm.skype.com/s/i?0-neu-d2-c0
 <OriginalName v="ducky.jpg"/>
 </URIObject>
 ```
-`uri` is the URL of the actual image. You can only fetch it by placing a skype_token in the Authorization: header (see below).
+`uri` is the URL of the image information. You can only fetch it by placing a skype_token in the Authorization: header (see below). This will return some json specifying the size of the image:
+
+```
+{"id":"0-neu-d2-c00e2b95a2f4a0e8d99570be75395bfc","type":"pish/image","contents":{"imgpsh":{"length":1485978,"full_length":1485978},"imgo":{"length":109829,"full_length":109829}}}
+```
+
+You can fetch the image from `https://api.asm.skype.com/v1//objects/0-neu-d2-c00e2b95a2f4a0e8d99570be75395bfc/content/imgpsh` (replace the id here with your id). Also don't forget Authorization header.
 
 `url_thumbnail` is the URL of the thumbnail preview image, i.e. to display in chat history. Also only available with Authorization: header.
 
