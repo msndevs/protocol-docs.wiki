@@ -34,11 +34,12 @@ Presumably `<ver>` selects a protocol version. It's not clear what the differenc
 
 ```xml
 <activeendpoint>
-  <timeout>{nn}</timeout>
+  <timeout>135</timeout>
 </activeendpoint>
 ```
 
-Unknown? Not used.
+Seems to be sent every 135 seconds as long as the user is working on his machine and therefore the endpoint is active. As soon as the Screensaver starts and the user therefore isn't paying attention to the machine, timeout is set to 0. So this command seems to be some sort of idle timer. It doesn't replace PNG.
+Not present in Skype 6, comes with Skype 7.
 
 ## `PUT MSGR\CHALLENGE`
 *See [Authentication](Authentication).*
