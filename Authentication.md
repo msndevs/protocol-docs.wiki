@@ -226,6 +226,31 @@ ATH 2 CON\USER 110
 </user>
 ```
 
+## skype_token (Cloud based APIs)
+If you want to use the cloud based APIs, i.e. for Sharing images with other contacts via the Microsoft servers (don't expecty any privacy by using MSN protocol anyway, everything is stored and logged on Microsoft's servers), you need another token, the skype_token. Here is how to get it:
+
+1. Fetch service::skype.com::MBI_SSL OAuth token
+Get the `service::skype.com::MBI_SSL` OAuth token like described  in [Authenticating with oauth](#authenticating-with-oauth).
+
+2. Request skypetoken
+`POST https://api.skype.com/rps/skypetoken`
+with the following POST fields:
+```
+scopes:         client
+clientVersion:  0/7.4.85.102/259/
+access_token:   {skype.com oauth token}
+partner:        999
+```
+
+and you will receive the token as json:
+
+```
+{
+    "expiresIn": 86400,
+    "skypetoken": "....base64 skype token..."
+}
+```
+
 # Skype usernames
 
 Logging in with skype usernames requires using a bunch of cryptography to generate the UIC as well.
@@ -252,6 +277,35 @@ Then just login with that UIC:
 ATH 2 CON\USER 110
 
 <user><uic>{your UIC}</uic><id>{Your Skype Username}</id></user>
+```
+
+## skype_token (Cloud based APIs)
+If you want to use the cloud based APIs, i.e. for Sharing images with other contacts via the Microsoft servers (don't expecty any privacy by using MSN protocol anyway, everything is stored and logged on Microsoft's servers), you need another token, the skype_token. Here is how to get it:
+
+1. Calculate passwordHash
+The passwordHash is the base64-encoded form of the well known MD5-Hash from Skype login:
+
+`{username}\nskyper\n{password}` 
+
+(without curly braces, I just use them to indicate a variable, \n is a newline as known from printf).
+
+2. Request skypetoken
+`POST https://api.skype.com/login/skypetoken`
+with the following POST fields:
+```
+scopes:         client
+clientVersion:  0/7.4.85.102/259/
+username:       {username}
+passwordHash:   {pw hash calculated in 1.}
+```
+
+and you will receive the token as json:
+
+```
+{
+    "expiresIn": 86400,
+    "skypetoken": "....base64 skype token..."
+}
 ```
 
 # Flowchart for login process
@@ -346,28 +400,3 @@ Context: 1B8D4AA7AD8F8D02
 
 Now you are successfully logged in and can propagate your online status
 with `PUT MSGR\PRESENCE` etc.
-
-# skype_token (Cloud based APIs)
-If you want to use the cloud based APIs, i.e. for Sharing images with other contacts via the Microsoft servers (don't expecty any privacy by using MSN protocol anyway, everything is stored and logged on Microsoft's servers), you need another token, the skype_token. Here is how to get it:
-
-## Fetch service::skype.com::MBI_SSL OAuth token
-Get the `service::skype.com::MBI_SSL` OAuth token like described  in [Authenticating with oauth](#authenticating-with-oauth).
-
-## Request skypetoken
-`POST https://api.skype.com/rps/skypetoken`
-with the following POST fields:
-```
-scopes:         client
-clientVersion:  0/7.4.85.102/259/
-access_token:   {skype.com oauth token}
-partner:        999
-```
-
-and you will receive the token as json:
-
-```
-{
-    "expiresIn": 86400,
-    "skypetoken": "....base64 skype token..."
-}
-```
