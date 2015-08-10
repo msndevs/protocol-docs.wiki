@@ -317,7 +317,7 @@ and you will receive the token as json:
 ```
 
 # Flowchart for login process
-![](http://dose.0wnz.at/Skypelogin.png#1)
+![](http://dose.0wnz.at/Skypelogin.png#2)
 
 #After ATH
 After you sent your ATH and login succeeded, you receive an auth-response:
