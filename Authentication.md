@@ -67,13 +67,14 @@ There is also expires_in parameter in seconds that specifies the number of secon
 Using the refresh_token, POST to `https://login.live.com/oauth20_token.srf` with parameters 
 `client_id=00000000480BC46C&scope={requested scope}&grant_type=refresh_token&refresh_token={refresh_token}` as described in the OAuth docs by Microsoft. The requested scope can be one of the following:
 
-Scope                              | Description
----------------------------------- | -----
-service::login.skype.com::MBI_SSL  | Required for Login on real Skype Login-Server using i.e. skylogin. This is the way Skype does it.
-service::ssl.live.com::MBI_SSL     | To be used as `<ssl-compact-ticket>` on ATH CON\USER
-service::contacts.msn.com::MBI_SSL | Used for Contact list handling already known from MSNP18
-service::m.hotmail.com::MBI_SSL    | ActiveSync contactlist auth token, if you want (and can) use it.
-service::skype.com::MBI_SSL        | Used i.e. to get skype_token for cloud based APIs
+Scope                                  | Description
+-------------------------------------- | -----
+service::login.skype.com::MBI_SSL      | Required for Login on real Skype Login-Server using i.e. skylogin. This is the way Skype does it.
+service::ssl.live.com::MBI_SSL         | To be used as `<ssl-compact-ticket>` on ATH CON\USER on Skype login
+service::chatservice.live.com::MBI_SSL | To be used as `<ssl-compact-ticket>` on ATH CON\USER on MSN login
+service::contacts.msn.com::MBI_SSL     | Used for Contact list handling already known from MSNP18
+service::m.hotmail.com::MBI_SSL        | ActiveSync contactlist auth token, if you want (and can) use it.
+service::skype.com::MBI_SSL            | Used i.e. to get skype_token for cloud based APIs
 
 You get back a bunch of JSON data to parse including the same parameters as in the OAuth Location: response  above. You need to extract the access_token from there:
 
@@ -117,8 +118,12 @@ If you don't have the username of the Skype Partner account, you can get it from
 
 This method can be used to authenticate with just plain Web-Calls without the need to use our Skylogin-Library.
 
+### Getting the ssl-compact ticket with oauth
+Get the `service::chatservice.live.com::MBI_SSL` OAuth token like described  in [Authenticating with oauth](#authenticating-with-oauth). Prepend t= to it.
+
 ### Getting the ssl-compact ticket with SOAP.
 Useful for clients that are migrating from earlier protocol versions, the same SOAP request explained here still works: <http://msnpiki.msnfanatic.com/index.php/MSNP15:SSO> ("Computing the return value" is irrelevant, however)
+Be aware that this method doesn't work for 2-factor auth protected accounts, as Username+Pass is not enough for such accounts. The reason why it is still mentioned here is, because you can fetch multiple tokens at once, which is quite useful as it reduces the number of requests required.
 
 Use the following parameters:
 
@@ -230,9 +235,12 @@ ATH 2 CON\USER 110
 If you want to use the cloud based APIs, i.e. for Sharing images with other contacts via the Microsoft servers (don't expecty any privacy by using MSN protocol anyway, everything is stored and logged on Microsoft's servers), you need another token, the skype_token. Here is how to get it:
 
 1. Fetch service::skype.com::MBI_SSL OAuth token
+
 Get the `service::skype.com::MBI_SSL` OAuth token like described  in [Authenticating with oauth](#authenticating-with-oauth).
 
+
 2. Request skypetoken
+
 `POST https://api.skype.com/rps/skypetoken`
 with the following POST fields:
 ```
