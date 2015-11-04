@@ -408,3 +408,12 @@ Context: 1B8D4AA7AD8F8D02
 
 Now you are successfully logged in and can propagate your online status
 with `PUT MSGR\PRESENCE` etc.
+
+## Refresh
+
+In order to not drop off the network, you need to resend `ATH CON\USER` command every 23 hours. 
+If you are using i.e. OAuth Tokens, be sure to refresh them before so that they aren't expired.
+
+You receive the above mentioned reply, but you don't need to do anything further like sending `BND`, `ATH` is enough to refresh the connection.
+
+If you do not refresh connection, you are receiving error 922 after expiration (usually 24 hours) on next action.
