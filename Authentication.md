@@ -14,7 +14,7 @@ This is based on the method that the skype clients use for microsoft account, bu
 
 Open a browser to 
 
-`https://login.live.com/oauth20_authorize.srf?client_id=00000000480BC46C&scope=service::skype.com::MBI_SSL&response_type=token&redirect_uri=https://login.live.com/oauth20_desktop.srf`
+`https://login.live.com/oauth20_authorize.srf?client_id=00000000480BC46C&scope=service%3A%3Alw.skype.com%3A%3AMBI_SSL&response_type=token&redirect_uri=https%3A%2F%2Flogin.live.com%2Foauth20_desktop.srf&state=999&locale=en`
 
 Allow the user to log in as normal. When they're done, the browser will be redirected to `https://login.live.com/oauth20_desktop.srf` with an enormous fragment. The fragment might be useful, but what the webclient requires is the three cookies `MSPAuth`, `MSPProf`, `WLSSC`.
 
@@ -60,7 +60,7 @@ The outlook.com web client seems to request a UIC too from `https://skypewebexpe
 
 The Location: HTTP-Header field in the 302 redirect from post.srf above contains a redirect-URL of oauth20_desktop.srf which contains an access_token and a refresh_token which you should extract (note that it's URLencoded, of course!):
 
-`Location: https://login.live.com/oauth20_desktop.srf?lc=1031#access_token=....very long base64 string here....&token_type=bearer&expires_in=86400&scope=service::skype.com::MBI_SSL&refresh_token=....another base64 string....&state=999&user_id=...some hex int64...`
+`Location: https://login.live.com/oauth20_desktop.srf?lc=1031#access_token=....very long base64 string here....&token_type=bearer&expires_in=86400&scope=service::lw.skype.com::MBI_SSL&refresh_token=....another base64 string....&state=999&user_id=...some hex int64...`
 
 There is also expires_in parameter in seconds that specifies the number of seconds from now on when the acquired token expires. Currently this is always 1 day.
 
@@ -74,7 +74,8 @@ service::ssl.live.com::MBI_SSL         | To be used as `<ssl-compact-ticket>` on
 service::chatservice.live.com::MBI_SSL | To be used as `<ssl-compact-ticket>` on ATH CON\USER on MSN login
 service::contacts.msn.com::MBI_SSL     | Used for Contact list handling already known from MSNP18
 service::m.hotmail.com::MBI_SSL        | ActiveSync contactlist auth token, if you want (and can) use it.
-service::skype.com::MBI_SSL            | Used i.e. to get skype_token for cloud based APIs
+service::lw.skype.com::MBI_SSL            | Used i.e. to get skype_token for cloud based APIs
+
 
 You get back a bunch of JSON data to parse including the same parameters as in the OAuth Location: response  above. You need to extract the access_token from there:
 
@@ -234,9 +235,9 @@ ATH 2 CON\USER 110
 ## skype_token (Cloud based APIs)
 If you want to use the cloud based APIs, i.e. for Sharing images with other contacts via the Microsoft servers (don't expecty any privacy by using MSN protocol anyway, everything is stored and logged on Microsoft's servers), you need another token, the skype_token. Here is how to get it:
 
-1. Fetch service::skype.com::MBI_SSL OAuth token
+1. Fetch service::lw.skype.com::MBI_SSL OAuth token
 
-Get the `service::skype.com::MBI_SSL` OAuth token like described  in [Authenticating with oauth](#authenticating-with-oauth).
+Get the `service::lw.skype.com::MBI_SSL` OAuth token like described  in [Authenticating with oauth](#authenticating-with-oauth).
 
 
 2. Request skypetoken
