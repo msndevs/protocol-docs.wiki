@@ -54,7 +54,7 @@ Then, when sending the ATH command, use `<user><web-compact-ticket /></user>` as
 
     <user><web-compact-ticket /></user>
 
-The outlook.com web client seems to request a UIC too from `https://skypewebexperience.live.com/v1/User/Initialization` (with cookies + the `trouterurl` and `connectionid` POST parameters). If requested correctly, the UIC is in the MappingContainer field of the json response. 
+~~The outlook.com web client seems to request a UIC too from `https://skypewebexperience.live.com/v1/User/Initialization` (with cookies + the `trouterurl` and `connectionid` POST parameters). If requested correctly, the UIC is in the MappingContainer field of the json response.~~
 
 ### Authenticating with oauth
 
@@ -118,119 +118,7 @@ If you don't have the username of the Skype Partner account, you can get it from
 ## ssl-compact-ticket method (chatservice.live.com)
 
 This method can be used to authenticate with just plain Web-Calls without the need to use our Skylogin-Library.
-
-### Getting the ssl-compact ticket with oauth
-Get the `service::chatservice.live.com::MBI_SSL` OAuth token like described  in [Authenticating with oauth](#authenticating-with-oauth). Prepend t= to it.
-
-### Getting the ssl-compact ticket with SOAP.
-Useful for clients that are migrating from earlier protocol versions, the same SOAP request explained here still works: <http://msnpiki.msnfanatic.com/index.php/MSNP15:SSO> ("Computing the return value" is irrelevant, however)
-Be aware that this method doesn't work for 2-factor auth protected accounts, as Username+Pass is not enough for such accounts. The reason why it is still mentioned here is, because you can fetch multiple tokens at once, which is quite useful as it reduces the number of requests required.
-
-Use the following parameters:
-
-* POST to https://login.live.com/RST.srf
-* Domain: `chatservice.live.com` (for `<wsa:Address>` below)
-* Policy Ref URI: `MBI_SSL` (for `<wsse:PolicyReference URI="MBI_SSL">` below)
-* Set the user's username and password in `<wsse:Username>` and `<wsse:Password>`.
-
-Here's a SOAP payload to request only this token:
-
-```xml
-<Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/"
-   xmlns:wsse="http://schemas.xmlsoap.org/ws/2003/06/secext"
-   xmlns:wsp="http://schemas.xmlsoap.org/ws/2002/12/policy"
-   xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/03/addressing"
-   xmlns:wst="http://schemas.xmlsoap.org/ws/2004/04/trust"
-   xmlns:ps="http://schemas.microsoft.com/Passport/SoapServices/PPCRL">
-   <Header>
-       <wsse:Security>
-           <wsse:UsernameToken Id="user">
-               <wsse:Username>username@hotmail.com</wsse:Username>
-               <wsse:Password>password-here</wsse:Password>
-           </wsse:UsernameToken>
-       </wsse:Security>
-   </Header>
-   <Body>
-       <ps:RequestMultipleSecurityTokens Id="RSTS">
-           <wst:RequestSecurityToken Id="RST0">
-               <wst:RequestType>http://schemas.xmlsoap.org/ws/2004/04/security/trust/Issue</wst:RequestType>
-               <wsp:AppliesTo>
-                   <wsa:EndpointReference>
-                       <wsa:Address>chatservice.live.com</wsa:Address>
-                   </wsa:EndpointReference>
-               </wsp:AppliesTo>
-               <wsse:PolicyReference URI="MBI_SSL"></wsse:PolicyReference>
-           </wst:RequestSecurityToken>
-       </ps:RequestMultipleSecurityTokens>
-   </Body>
-</Envelope>
-```
-
-You might want to add more entries to `RequestMultipleSecurityTokens` to access other sites, such as soap contact lists. That's explained in MSNPiki. TODO: move that over here.
-
-Once you get that reply, the interesting part is here:
-
-```xml
-[snip]
-<wst:RequestedSecurityToken>
-    <wsse:BinarySecurityToken Id="Compact0">t=.............very long base64 string here...............&amp;p=</wsse:BinarySecurityToken>
-</wst:RequestedSecurityToken>
-```
-
-`Id="Compact0"` corresponds to `Id="RST0"`
-
-And just copy that ticket inside `<ssl-compact-ticket>` as follows
-
-```xml
-ATH 2 CON\USER 110
-
-<user>
-  <ssl-compact-ticket>t=.........very long base64 string here.........</ssl-compact-ticket>
-  <ssl-site-name>chatservice.live.com</ssl-site-name>
-</user>
-```
-
-### Getting the UIC 
-The UIC is required to successfully logon. 
-It can be fetched from `https://skypewebexperience.live.com/v1/User/Initialization` (with cookies + the `trouterurl` and `connectionid` POST parameters and Content-Type aplication/json):
-
-```
-{"trouterurl":"https://","connectionid":"a"}
-```
-
-You get back:
-```
-{"TPC":{
-  "Issuer":"edf",
-  "Se":"1431768898344",
-  "Signature":"zv58LRCrIoPQO8kPdv4hGDEGKWwro-0CP3JWk_ifESE",
-  "Sp":"connect",
-  "Sr":"a",
-  "St":"1431687780344"
- },
- "MappingContainer":"AAAAAAO...Ss0IdRg==",
- "MappingSkypeName":"X",
- "MappingStatus":"ACTIVE",
- "RegistrationId":"4b94d72f-ba0b-483c-9967-3adcc47a4601",
- "SupportsSkypeCalling":true,
- "SupportsChat":true,
- "registrationTTLRefreshSeconds":13230
-}
-```
-
-If requested correctly, the UIC is in the MappingContainer field of the json response. 
-
-If it was successful, do login with:
-
-```xml
-ATH 2 CON\USER 110
-
-<user>
-  <ssl-compact-ticket>{BinarySecurityToken from SOAP request}</ssl-compact-ticket>
-  <uic>{UIC from MappingContainer}</uic>
-  <ssl-site-name>chatservice.live.com</ssl-site-name>
-</user>
-```
+**This is not working anymore, as skypewebexperience host went down. Use skylogin library**
 
 ## skype_token (Cloud based APIs)
 If you want to use the cloud based APIs, i.e. for Sharing images with other contacts via the Microsoft servers (don't expecty any privacy by using MSN protocol anyway, everything is stored and logged on Microsoft's servers), you need another token, the skype_token. Here is how to get it:
@@ -318,7 +206,7 @@ and you will receive the token as json:
 ```
 
 # Flowchart for login process
-![](http://dose.0wnz.at/Skypelogin.png#2)
+![](http://dose.0wnz.at/Skypelogin.png#3)
 
 #After ATH
 After you sent your ATH and login succeeded, you receive an auth-response:
