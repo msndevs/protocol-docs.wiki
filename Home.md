@@ -11,6 +11,7 @@ This wiki attempts to document the MSNP version used by skype, sometimes referre
 * [kythyria/gallus](https://github.com/kythyria/gallus) - a few login methods and contact list fetching
 * [bitlbee's wip/msnp24 branch](https://github.com/bitlbee/bitlbee/compare/wip/msnp24)
 * [Miranda NG MSN protocol implementation](http://svn.miranda-ng.org/miranda-ng/trunk/protocols/MSN/)
+* [JavaSkype](https://github.com/delthas/javaskype) - a Java API for Skype using Skylogin and MSNP24
 
 ## External resources
 
