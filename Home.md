@@ -15,7 +15,7 @@ This wiki attempts to document the MSNP version used by skype, sometimes referre
 
 ## External resources
 
-* [MSNPiki](http://msnpiki.msnfanatic.com) - documentation up to MSNP18.
+* [MSNPiki](http://msnpiki.tadeu.org) - documentation up to MSNP18.
     - The fact that it's still up is sort of a miracle. Throws blank pages sometimes, refreshing fixes it (or using archive.org)
 * [Hypothetic.org's docs](http://www.hypothetic.org/docs/msn/index.php) - the original, very outdated, protocol docs.
     - Still contains some useful details not documented elsewhere
