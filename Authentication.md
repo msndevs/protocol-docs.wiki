@@ -40,7 +40,7 @@ Parameter | Notes
 --------- | -----
 PPFT      | The PPFT value you got from the first request
 login     | Microsoft account name
-password  | Password for that account
+passwd    | Password for that account
 
 If all goes well, you are redirected to the same place as the previous section. If not, look for `sErrTxt:` followed by a Javascript string, the string including an error message.
 
